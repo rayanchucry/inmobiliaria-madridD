@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expósito Real Estate - Intranet</title>
+<style>
+body { margin:0; font-family:'Segoe UI'; background:#0b0f1a; color:#eaeaea; }
+header { background:#0f1b2d; padding:20px; text-align:center; border-bottom:2px solid gold; }
+header h1 { margin:0; color:gold; }
+.container { padding:20px; display:none; }
+.dashboard { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-bottom:30px; }
+.card { background:#111827; padding:20px; border-radius:12px; border:1px solid #1f2937; }
+.card h3 { color:gold; }
+form { background:#111827; padding:20px; border-radius:12px; margin-bottom:30px; }
+input, select, button { width:100%; padding:10px; margin:8px 0; border-radius:8px; border:none; }
+input { background:#1f2937; color:white; }
+button { background:gold; color:black; font-weight:bold; cursor:pointer; }
+table { width:100%; border-collapse:collapse; background:#111827; }
+th, td { padding:10px; border:1px solid #1f2937; text-align:center; }
+th { background:#0f1b2d; color:gold; }
+.login { display:flex; justify-content:center; align-items:center; height:100vh; }
+.login-box { background:#111827; padding:30px; border-radius:12px; width:300px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="login-box">
+    <h2 style="color:gold;">Acceso Seguro</h2>
+    <input type="password" id="password" placeholder="Contraseña">
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<header>
+  <h1>Expósito Real Estate - Intranet ERLC</h1>
+</header>
+
+<div class="container" id="app">
+
+<div class="dashboard">
+  <div class="card">
+    <h3>Ventas Totales</h3>
+    <p id="totalVentas">0€</p>
+  </div>
+  <div class="card">
+    <h3>Casas Ocupadas</h3>
+    <p id="casasOcupadas">0 / 27</p>
+  </div>
+</div>
+
+<form id="formulario">
+  <h2>Registro de Propiedad</h2>
+
+  <label>ID de Parcela</label>
+  <select id="parcela"></select>
+
+  <label>Propietario (Discord ID)</label>
+  <input type="text" id="propietario" required>
+
+  <label>Número de Parcela</label>
+  <input type="number" id="numeroParcela" min="1" max="27" required>
+
+  <label>Zona</label>
+  <input type="text" id="zona" placeholder="Ej: Centro, Norte..." required>
+
+  <label>Precio (€)</label>
+  <input type="number" id="precio" required>
+
+  <button type="submit">Registrar</button>
+</form>
+
+<table>
+<thead>
+<tr><th>Parcela</th><th>Propietario</th><th>Zona</th><th>Precio (€)</th></tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+
+</div>
+
+<script>
+const tabla = document.getElementById('tabla');
+const totalVentasEl = document.getElementById('totalVentas');
+const casasOcupadasEl = document.getElementById('casasOcupadas');
+const parcelaSelect = document.getElementById('parcela');
+
+for(let i=1;i<=27;i++){
+  let opt=document.createElement('option');
+  opt.value=i; opt.textContent=i;
+  parcelaSelect.appendChild(opt);
+}
+
+function login(){
+  const pass=document.getElementById('password').value;
+  if(pass==='ERLC2026'){
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='block';
+  } else alert('Acceso denegado');
+}
+
+let propiedades=JSON.parse(localStorage.getItem('propiedades'))||{};
+
+function guardar(){ localStorage.setItem('propiedades',JSON.stringify(propiedades)); }
+
+function actualizarDashboard(){
+  let total=0;
+  let ocupadas=Object.keys(propiedades).length;
+  Object.values(propiedades).forEach(p=> total+=Number(p.precio));
+  totalVentasEl.textContent=total+'€';
+  casasOcupadasEl.textContent=ocupadas+' / 27';
+}
+
+function renderTabla(){
+  tabla.innerHTML='';
+  for(let i=1;i<=27;i++){
+    const p=propiedades[i];
+    tabla.innerHTML+=`<tr>
+      <td>${i}</td>
+      <td>${p?p.propietario:'-'}</td>
+      <td>${p?p.zona:'-'}</td>
+      <td>${p?p.precio:'-'}</td>
+    </tr>`;
+  }
+}
+
+document.getElementById('formulario').addEventListener('submit',e=>{
+  e.preventDefault();
+
+  const parcela=parcelaSelect.value;
+  const propietario=document.getElementById('propietario').value;
+  const zona=document.getElementById('zona').value;
+  const precio=document.getElementById('precio').value;
+
+  propiedades[parcela]={propietario,zona,precio};
+
+  guardar();
+  renderTabla();
+  actualizarDashboard();
+  e.target.reset();
+});
+
+renderTabla();
+actualizarDashboard();
+</script>
+
+</body>
+</html>
